@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sniply. — Link Shortening, Nothing Else</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --paper: #E3E0D6;
+            --paper-light: #F0EDE5;
+            --white: #FFFFFF;
+            --ink: #121212;
+            --muted: #52504B;
+            --red: #D91B2C;
+            --green: #166534;
+            --grid-line: rgba(18, 18, 18, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', 'Inter', Helvetica, Arial, sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Tactile Paper Grain Texture */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+        }
+
+        /* Subtle vertical architectural grid lines */
+        .grid-guides {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            max-width: 760px;
+            margin: 0 auto;
+            border-left: 1px solid var(--grid-line);
+            border-right: 1px solid var(--grid-line);
+        }
+
+        /* Top Bar — Balanced 3-Column Header */
+        header {
+            position: relative;
+            z-index: 2;
+            border-bottom: 1.5px solid var(--ink);
+            background: rgba(242, 240, 234, 0.85);
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 28px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: -0.045em;
+            justify-self: start;
+        }
+
+        .brand .dot {
+            color: var(--red);
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .tagline {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .inspect-btn {
+            justify-self: end;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--ink);
+            text-decoration: none;
+            padding: 7px 14px;
+            border: 1.5px solid var(--ink);
+            background: var(--white);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .inspect-btn:hover {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        /* Top-Left Descending Bars Graphic */
+        .bars-art {
+            position: absolute;
+            top: 120px;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Bottom-Right Inverted Bars Graphic */
+        .bars-art-bottom {
+            position: absolute;
+            bottom: 48px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bar {
+            height: 16px;
+            background: var(--ink);
+        }
+
+        .bar.b1 {
+            width: 22vw;
+            max-width: 280px;
+        }
+
+        .bar.b2 {
+            width: 19vw;
+            max-width: 245px;
+        }
+
+        .bar.b3 {
+            width: 16vw;
+            max-width: 210px;
+        }
+
+        .bar.b4 {
+            width: 13vw;
+            max-width: 170px;
+        }
+
+        .bar.b5 {
+            width: 10vw;
+            max-width: 135px;
+        }
+
+        .bar.b6 {
+            width: 7.5vw;
+            max-width: 98px;
+        }
+
+        .bar.b7 {
+            width: 4.8vw;
+            max-width: 62px;
+        }
+
+        .bar.b8 {
+            width: 2.6vw;
+            max-width: 34px;
+            background: var(--red);
+        }
+
+        /* Center Content */
+        main {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 76px 24px 128px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .hero h1 {
+            font-family: 'Helvetica Neue', 'Inter', Helvetica, Arial, sans-serif;
+            font-size: clamp(3rem, 7.2vw, 4.9rem);
+            font-weight: 800;
+            line-height: 0.93;
+            letter-spacing: -0.055em;
+            color: var(--ink);
+            margin-bottom: 18px;
+        }
+
+        .hero h1 .dot {
+            color: var(--red);
+        }
+
+        .hero p {
+            font-size: 1.06rem;
+            color: #1F1E1C;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+
+        /* Pure One-Field Input Bar */
+        .form-wrap {
+            margin-bottom: 28px;
+        }
+
+        .shorten-form {
+            display: flex;
+            border: 1.5px solid var(--ink);
+            background: var(--white);
+        }
+
+        .shorten-form input[type="text"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 19px 22px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.92rem;
+            color: var(--ink);
+            background: var(--white);
+            min-width: 0;
+        }
+
+        .shorten-form input[type="text"]::placeholder {
+            color: #8A8780;
+        }
+
+        .shorten-form button {
+            border: none;
+            border-left: 1.5px solid var(--ink);
+            background: var(--ink);
+            color: var(--white);
+            padding: 0 32px;
+            font-family: 'Helvetica Neue', 'Inter', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .shorten-form button:hover {
+            background: var(--red);
+        }
+
+        /* Clean Segmented Expiry Strip Below Input */
+        .expiry-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1.5px solid var(--ink);
+            border-top: none;
+            background: var(--paper-light);
+            padding: 8px 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .expiry-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .expiry-pills {
+            display: flex;
+            border: 1px solid var(--ink);
+            background: var(--white);
+        }
+
+        .expiry-pills input[type="radio"] {
+            display: none;
+        }
+
+        .expiry-pills label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            cursor: pointer;
+            color: var(--ink);
+            border-right: 1px solid var(--ink);
+            user-select: none;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .expiry-pills label:last-of-type {
+            border-right: none;
+        }
+
+        .expiry-pills input[type="radio"]:checked+label {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        /* Security Blocked Alert */
+        .blocked-banner {
+            background: #FFF5F5;
+            border: 1.5px solid var(--red);
+            padding: 15px 18px;
+            margin-bottom: 28px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--red);
+        }
+
+        /* Swiss Ticket Output Card */
+        .result-ticket {
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+            margin-bottom: 34px;
+        }
+
+        .ticket-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            border-bottom: 1.5px solid var(--ink);
+            background: var(--paper-light);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+        }
+
+        .status-dot.safe {
+            background: var(--green);
+        }
+
+        .status-dot.warn {
+            background: #B45309;
+        }
+
+        .ticket-expiry {
+            color: var(--muted);
+        }
+
+        .ticket-expiry strong {
+            color: var(--ink);
+        }
+
+        .ticket-body {
+            display: grid;
+            grid-template-columns: 1fr 156px;
+        }
+
+        .ticket-main {
+            padding: 22px 22px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .micro-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .short-url-display {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.22rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            word-break: break-all;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .short-url-display:hover {
+            color: var(--red);
+        }
+
+        .target-line {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.76rem;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 18px;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .t-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 9px 15px;
+            border: 1.5px solid var(--ink);
+            background: var(--ink);
+            color: var(--white);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .t-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: var(--white);
+        }
+
+        .t-btn.outline {
+            background: var(--white);
+            color: var(--ink);
+        }
+
+        .t-btn.outline:hover {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--white);
+        }
+
+        .ticket-qr {
+            border-left: 1.5px solid var(--ink);
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--white);
+        }
+
+        .qr-download {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink);
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--ink);
+            cursor: pointer;
+            padding-bottom: 1px;
+        }
+
+        .qr-download:hover {
+            color: var(--red);
+            border-color: var(--red);
+        }
+
+        /* 3-Column Feature Strip */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+            margin-top: 38px;
+        }
+
+        .pillar {
+            padding: 32px 24px;
+            text-align: center;
+            border-right: 1px solid var(--ink);
+        }
+
+        .pillar:last-child {
+            border-right: none;
+        }
+
+        .pillar-icon {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pillar h2 {
+            font-size: 1.06rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+        }
+
+        .pillar p {
+            font-size: 0.84rem;
+            color: var(--muted);
+            line-height: 1.48;
+            letter-spacing: -0.01em;
+        }
+
+        @media (max-width: 960px) {
+
+            .bars-art,
+            .bars-art-bottom {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .nav-inner {
+                grid-template-columns: auto auto;
+            }
+
+            .tagline {
+                display: none;
+            }
+
+            .shorten-form {
+                flex-direction: column;
+            }
+
+            .shorten-form button {
+                border-left: none;
+                border-top: 1.5px solid var(--ink);
+                padding: 15px;
+            }
+
+            .ticket-body {
+                grid-template-columns: 1fr;
+            }
+
+            .ticket-qr {
+                border-left: none;
+                border-top: 1.5px solid var(--ink);
+            }
+
+            .pillars {
+                grid-template-columns: 1fr;
+            }
+
+            .pillar {
+                border-right: none;
+                border-bottom: 1px solid var(--ink);
+            }
+
+            .pillar:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* Creative Visual "How It Works" Flow */
+        .flow-section {
+            margin-top: 48px;
+        }
+
+        .flow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .flow-header h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .flow-header h2 .dot {
+            color: var(--red);
+        }
+
+        .flow-header span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        /* Visual Trick Banner (Used on Inspect Page) */
+        .trick-strip {
+            background: var(--ink);
+            color: var(--white);
+            border: 1.5px solid var(--ink);
+            border-bottom: none;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .trick-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #B8B5AC;
+        }
+
+        .trick-visual {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .trick-plus {
+            background: var(--red);
+            color: var(--white);
+            padding: 2px 8px;
+            font-weight: 700;
+        }
+
+        .trick-pill {
+            border: 1px solid #555;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            color: #E3E0D6;
+        }
+
+        /* 3-Step Visual Stage Grid */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+        }
+
+        .flow-card {
+            padding: 22px 20px;
+            border-right: 1.5px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .flow-card:last-child {
+            border-right: none;
+        }
+
+        /* Mini Visual Mockup Box inside each step */
+        .mini-ui {
+            background: var(--paper-light);
+            border: 1px solid var(--ink);
+            padding: 12px;
+            margin-bottom: 16px;
+            min-height: 76px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+        }
+
+        .mini-bar {
+            background: var(--white);
+            border: 1px solid var(--ink);
+            padding: 5px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .mini-tag {
+            background: var(--ink);
+            color: var(--white);
+            padding: 2px 6px;
+            font-size: 0.64rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .mini-tag.red {
+            background: var(--red);
+        }
+
+        .mini-tag.green {
+            background: #166534;
+        }
+
+        .mini-checks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .mini-ok {
+            color: #166534;
+        }
+
+        .mini-bad {
+            color: var(--red);
+        }
+
+        .mini-stat-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mini-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--ink);
+        }
+
+        .mini-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 28px;
+        }
+
+        .mini-bars span {
+            width: 8px;
+            background: var(--ink);
+            display: block;
+        }
+
+        .mini-bars span.accent {
+            background: var(--red);
+        }
+
+        .step-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .step-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--white);
+            background: var(--ink);
+            padding: 2px 6px;
+        }
+
+        .flow-card h3 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .flow-card p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.45;
+            letter-spacing: -0.01em;
+        }
+
+        @media (max-width: 680px) {
+            .flow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-card {
+                border-right: none;
+                border-bottom: 1.5px solid var(--ink);
+            }
+
+            .flow-card:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-guides"></div>
+
+    <!-- Top-Left Descending Bars -->
+    <div class="bars-art" aria-hidden="true">
+        <div class="bar b1"></div>
+        <div class="bar b2"></div>
+        <div class="bar b3"></div>
+        <div class="bar b4"></div>
+        <div class="bar b5"></div>
+        <div class="bar b6"></div>
+        <div class="bar b7"></div>
+        <div class="bar b8"></div>
+    </div>
+
+    <!-- Bottom-Right Inverted Bars -->
+    <div class="bars-art-bottom" aria-hidden="true">
+        <div class="bar b8"></div>
+        <div class="bar b7"></div>
+        <div class="bar b6"></div>
+        <div class="bar b5"></div>
+        <div class="bar b4"></div>
+        <div class="bar b3"></div>
+        <div class="bar b2"></div>
+        <div class="bar b1"></div>
+    </div>
+
+    <header>
+        <div class="nav-inner">
+            <a href="/" class="brand">
+                <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect width="32" height="32" fill="#121212" />
+                    <rect x="6" y="7" width="17" height="4.5" fill="#E6E3DA" />
+                    <rect x="6" y="11.5" width="4" height="4" fill="#E6E3DA" />
+                    <rect x="6" y="15" width="17" height="4.2" fill="#E6E3DA" />
+                    <rect x="21" y="17" width="4" height="8.5" fill="#E6E3DA" />
+                    <rect x="15.5" y="21.5" width="9.5" height="4" fill="#E6E3DA" />
+                    <rect x="8" y="21.5" width="7.5" height="4" fill="#D91B2C" />
+                </svg>
+                <span>Sniply<span class="dot">.</span></span>
+            </a>
+
+            <span class="tagline">Link shortening, nothing else</span>
+
+            <a href="/inspect" class="inspect-btn">Inspect / Stats &rarr;</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Long links,<br>made short<span class="dot">.</span></h1>
+            <p>Paste a URL. Receive a short one. Copy it and move on.</p>
+        </section>
+
+        <form method="POST" class="form-wrap">
+            <div class="shorten-form">
+                <input type="text" name="original_url" placeholder="https://example.com/a/very/long/address" required
+                    autofocus>
+                <button type="submit">Shorten &rarr;</button>
+            </div>
+
+            <div class="expiry-bar">
+                <span class="expiry-label">Auto-Expire After</span>
+                <div class="expiry-pills">
+                    <input type="radio" id="exp-5m" name="expiry" value="5m">
+                    <label for="exp-5m">5 Min</label>
+
+                    <input type="radio" id="exp-1h" name="expiry" value="1h">
+                    <label for="exp-1h">1 Hr</label>
+
+                    <input type="radio" id="exp-24h" name="expiry" value="24h" checked>
+                    <label for="exp-24h">24 Hr</label>
+
+                    <input type="radio" id="exp-7d" name="expiry" value="7d">
+                    <label for="exp-7d">7 Days</label>
+                </div>
+            </div>
+        </form>
+
+        {% if blocked_error %}
+        <div class="blocked-banner">
+            <strong>[BLOCKED]</strong> {{ blocked_error }}
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <div class="result-ticket">
+            <div class="ticket-head">
+                <span class="status-indicator">
+                    <span class="status-dot {{ 'safe' if result.risk_score == 0 else 'warn' }}"></span>
+                    {{ 'SECURE' if result.risk_score == 0 else 'CAUTION' }} &middot; RISK {{ result.risk_score }}/100
+                    &middot; {{ result.security_notes }}
+                </span>
+                <span class="ticket-expiry">EXPIRES <strong>{{ result.expires_at[:16] }}</strong></span>
+            </div>
+
+            <div class="ticket-body">
+                <div class="ticket-main">
+                    <div>
+                        <div class="micro-label">Shortened Link</div>
+                        <a href="{{ result.short_url }}" target="_blank" rel="noopener noreferrer"
+                            class="short-url-display">{{ result.short_url }}</a>
+                        <div class="target-line" title="{{ result.original_url }}">&rarr; {{ result.original_url }}
+                        </div>
+                    </div>
+
+                    <div class="ticket-actions">
+                        <button type="button" class="t-btn" id="copyBtn" data-url="{{ result.short_url }}">Copy
+                            Link</button>
+                        <a href="{{ result.short_url }}" target="_blank" rel="noopener noreferrer"
+                            class="t-btn outline">Open &nearr;</a>
+                        <a href="/inspect/{{ result.short_code }}" class="t-btn outline">Inspect &amp; Clicks &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="ticket-qr">
+                    <div id="qrcode"></div>
+                    <button type="button" class="qr-download" onclick="downloadQR()">Download QR</button>
+                </div>
+            </div>
+        </div>
+        <script>
+            new QRCode(document.getElementById("qrcode"), {
+                text: {{ result.short_url | tojson }},
+                width: 96,
+                height: 96,
+                colorDark: "#121212",
+                colorLight: "#FFFFFF"
+            });
+            const copyBtn = document.getElementById("copyBtn");
+            if (copyBtn) {
+                copyBtn.addEventListener("click", function () {
+                    const text = this.dataset.url;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).catch(() => {});
+                    }
+                    this.innerText = "Copied!";
+                    setTimeout(() => { this.innerText = "Copy Link"; }, 1500);
+                });
+            }
+            function downloadQR() {
+                const el = document.querySelector("#qrcode img") || document.querySelector("#qrcode canvas");
+                const a = document.createElement("a");
+                a.href = el.tagName === "CANVAS" ? el.toDataURL("image/png") : el.src;
+                a.download = {{ ("sniply-" ~ result.short_code ~ ".png") | tojson }};
+                a.click();
+            }
+        </script>
+        {% endif %}
+
+        <section class="pillars">
+            <div class="pillar">
+                <div class="pillar-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                        <path d="M18 3L7 18H16L14 29L25 14H16L18 3Z" stroke="#121212" stroke-width="2.2"
+                            stroke-linejoin="miter" />
+                        <rect x="23" y="23" width="5" height="5" fill="#D91B2C" />
+                    </svg>
+                </div>
+                <h2>Immediate</h2>
+                <p>One bar, one click. Shortened and ready the moment you ask.</p>
+            </div>
+
+            <div class="pillar">
+                <div class="pillar-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                        <path d="M16 3L27 7V15C27 22 22 26.8 16 29C10 26.8 5 22 5 15V7L16 3Z" stroke="#121212"
+                            stroke-width="2.2" stroke-linejoin="miter" />
+                        <path d="M11.5 16L14.5 19L21 12.5" stroke="#D91B2C" stroke-width="2.4"
+                            stroke-linecap="square" />
+                    </svg>
+                </div>
+                <h2>Secure</h2>
+                <p>Every destination is scanned for phishing, XSS, and spoofing.</p>
+            </div>
+
+            <div class="pillar">
+                <div class="pillar-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                        <path d="M8 4H24M8 28H24M10 4V9L16 15L22 9V4M10 28V23L16 17L22 23V28" stroke="#121212"
+                            stroke-width="2.2" stroke-linecap="square" />
+                        <rect x="14" y="21" width="4" height="4" fill="#D91B2C" />
+                    </svg>
+                </div>
+                <h2>Auto-Expiring</h2>
+                <p>Links self-destruct after your chosen window to cut stale link risk.</p>
+            </div>
+        </section>
+        <!-- Visual How It Works -->
+        <section class="flow-section">
+            <div class="flow-header">
+                <h2>How it works<span class="dot">.</span></h2>
+                <span>3 seconds from paste to share</span>
+            </div>
+
+            <div class="flow-grid">
+                <!-- Step 1 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-bar">
+                            <span>example.com/long...</span>
+                            <span class="mini-tag">24 HR</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">01</span>
+                            <h3>Paste &amp; Pick Time</h3>
+                        </div>
+                        <p>Drop your long URL above and choose when it should expire.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-checks">
+                            <span class="mini-ok">&#10003; HTTPS SAFE</span>
+                            <span class="mini-bad">&#10005; FAKE SITE</span>
+                        </div>
+                        <div style="height:5px;background:#E3E0D6;border:1px solid #121212;">
+                            <div style="width:100%;height:100%;background:#166534;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">02</span>
+                            <h3>Instant Safety Check</h3>
+                        </div>
+                        <p>Sniply scans the link and blocks scams or fake lookalike domains.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-bar">
+                            <strong style="color:#121212;">/SyJ4UF</strong>
+                            <span class="mini-tag red">COPY</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">03</span>
+                            <h3>Share &amp; Auto-Expire</h3>
+                        </div>
+                        <p>Copy your short link or QR code. It turns off when the timer ends.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

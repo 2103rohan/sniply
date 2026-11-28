@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspect &amp; Stats — Sniply.</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --paper: #E3E0D6;
+            --paper-light: #F0EDE5;
+            --white: #FFFFFF;
+            --ink: #121212;
+            --muted: #52504B;
+            --red: #D91B2C;
+            --green: #166534;
+            --grid-line: rgba(18, 18, 18, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', 'Inter', Helvetica, Arial, sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Matching Paper Grain Texture */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+        }
+
+        /* Matching Vertical Architectural Grid Guides */
+        .grid-guides {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            max-width: 760px;
+            margin: 0 auto;
+            border-left: 1px solid var(--grid-line);
+            border-right: 1px solid var(--grid-line);
+        }
+
+        /* Custom Inspect Assets — Top-Left Scan Ruler & Reticle */
+        .inspect-art-top {
+            position: absolute;
+            top: 112px;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+            width: 210px;
+        }
+
+        /* Custom Inspect Assets — Bottom-Right Signal Telemetry Matrix */
+        .inspect-art-bottom {
+            position: absolute;
+            bottom: 44px;
+            right: 0;
+            z-index: 1;
+            pointer-events: none;
+            width: 220px;
+        }
+
+        header {
+            position: relative;
+            z-index: 2;
+            border-bottom: 1.5px solid var(--ink);
+            background: rgba(242, 240, 234, 0.85);
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 28px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: -0.045em;
+            justify-self: start;
+        }
+
+        .brand .dot {
+            color: var(--red);
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .tagline {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .back-btn {
+            justify-self: end;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--ink);
+            text-decoration: none;
+            padding: 7px 14px;
+            border: 1.5px solid var(--ink);
+            background: var(--white);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .back-btn:hover {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        main {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 72px 24px 128px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 34px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.055em;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 .dot {
+            color: var(--red);
+        }
+
+        .hero p {
+            color: #1F1E1C;
+            font-size: 1.02rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+
+        .search-form {
+            display: flex;
+            border: 1.5px solid var(--ink);
+            background: var(--white);
+            margin-bottom: 28px;
+        }
+
+        .search-form input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 19px 22px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.92rem;
+            color: var(--ink);
+            min-width: 0;
+        }
+
+        .search-form input::placeholder {
+            color: #8A8780;
+        }
+
+        .search-form button {
+            border: none;
+            border-left: 1.5px solid var(--ink);
+            background: var(--ink);
+            color: var(--white);
+            padding: 0 30px;
+            font-family: 'Helvetica Neue', 'Inter', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .search-form button:hover {
+            background: var(--red);
+        }
+
+        .alert {
+            padding: 15px 18px;
+            border: 1.5px solid var(--red);
+            background: #FFF5F5;
+            color: var(--red);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem;
+            margin-bottom: 26px;
+        }
+
+        .box {
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--red);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .dest-url {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.96rem;
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        .dest-url a {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border: 1.5px solid var(--ink);
+            background: var(--white);
+            margin-bottom: 22px;
+        }
+
+        .stat-cell {
+            padding: 22px;
+            border-right: 1px solid var(--ink);
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .big-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 2.6rem;
+            font-weight: 600;
+            line-height: 1;
+            margin: 8px 0;
+        }
+
+        .device-line {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #ECEAE2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+            margin-bottom: 22px;
+        }
+
+        th,
+        td {
+            padding: 11px 16px;
+            text-align: left;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem;
+            border-bottom: 1px solid #E5E2D8;
+        }
+
+        th {
+            background: var(--ink);
+            color: var(--white);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+        }
+
+        .report-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .report-row select {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid var(--ink);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.84rem;
+            background: var(--white);
+        }
+
+        .report-btn {
+            background: var(--red);
+            color: var(--white);
+            border: 1.5px solid var(--ink);
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Short & Readable How-to-Use Strip */
+        .guide-wrap {
+            margin-top: 38px;
+        }
+
+        .guide-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1.5px solid var(--ink);
+            border-bottom: none;
+            background: var(--paper-light);
+            padding: 9px 18px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .guide-head code {
+            background: var(--ink);
+            color: var(--white);
+            padding: 2px 7px;
+            font-size: 0.72rem;
+            letter-spacing: 0.02em;
+            text-transform: none;
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+        }
+
+        .guide-step {
+            padding: 28px 22px;
+            text-align: center;
+            border-right: 1px solid var(--ink);
+        }
+
+        .guide-step:last-child {
+            border-right: none;
+        }
+
+        .step-icon {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .guide-step h2 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+        }
+
+        .guide-step p {
+            font-size: 0.83rem;
+            color: var(--muted);
+            line-height: 1.5;
+            letter-spacing: -0.01em;
+        }
+
+        .guide-step code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem;
+            background: var(--paper-light);
+            border: 1px solid var(--ink);
+            padding: 1px 5px;
+            color: var(--ink);
+        }
+
+        @media (max-width: 1020px) {
+
+            .inspect-art-top,
+            .inspect-art-bottom {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .nav-inner {
+                grid-template-columns: auto auto;
+            }
+
+            .tagline {
+                display: none;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form button {
+                border-left: none;
+                border-top: 1.5px solid var(--ink);
+                padding: 15px;
+            }
+
+            .stats-row,
+            .guide-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-cell,
+            .guide-step {
+                border-right: none;
+                border-bottom: 1px solid var(--ink);
+            }
+
+            .stat-cell:last-child,
+            .guide-step:last-child {
+                border-bottom: none;
+            }
+
+            .report-row {
+                flex-direction: column;
+            }
+        }
+
+        /* Creative Visual "How It Works" Flow */
+        .flow-section {
+            margin-top: 48px;
+        }
+
+        .flow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .flow-header h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .flow-header h2 .dot {
+            color: var(--red);
+        }
+
+        .flow-header span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        /* Visual Trick Banner (Used on Inspect Page) */
+        .trick-strip {
+            background: var(--ink);
+            color: var(--white);
+            border: 1.5px solid var(--ink);
+            border-bottom: none;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .trick-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #B8B5AC;
+        }
+
+        .trick-visual {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .trick-plus {
+            background: var(--red);
+            color: var(--white);
+            padding: 2px 8px;
+            font-weight: 700;
+        }
+
+        .trick-pill {
+            border: 1px solid #555;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            color: #E3E0D6;
+        }
+
+        /* 3-Step Visual Stage Grid */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--white);
+            border: 1.5px solid var(--ink);
+        }
+
+        .flow-card {
+            padding: 22px 20px;
+            border-right: 1.5px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .flow-card:last-child {
+            border-right: none;
+        }
+
+        /* Mini Visual Mockup Box inside each step */
+        .mini-ui {
+            background: var(--paper-light);
+            border: 1px solid var(--ink);
+            padding: 12px;
+            margin-bottom: 16px;
+            min-height: 76px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+        }
+
+        .mini-bar {
+            background: var(--white);
+            border: 1px solid var(--ink);
+            padding: 5px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .mini-tag {
+            background: var(--ink);
+            color: var(--white);
+            padding: 2px 6px;
+            font-size: 0.64rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .mini-tag.red {
+            background: var(--red);
+        }
+
+        .mini-tag.green {
+            background: #166534;
+        }
+
+        .mini-checks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .mini-ok {
+            color: #166534;
+        }
+
+        .mini-bad {
+            color: var(--red);
+        }
+
+        .mini-stat-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mini-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--ink);
+        }
+
+        .mini-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 28px;
+        }
+
+        .mini-bars span {
+            width: 8px;
+            background: var(--ink);
+            display: block;
+        }
+
+        .mini-bars span.accent {
+            background: var(--red);
+        }
+
+        .step-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .step-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--white);
+            background: var(--ink);
+            padding: 2px 6px;
+        }
+
+        .flow-card h3 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .flow-card p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.45;
+            letter-spacing: -0.01em;
+        }
+
+        @media (max-width: 680px) {
+            .flow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-card {
+                border-right: none;
+                border-bottom: 1.5px solid var(--ink);
+            }
+
+            .flow-card:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-guides"></div>
+
+    <!-- Custom Top-Left Asset: Precision Scan Ruler & Crosshair -->
+    <svg class="inspect-art-top" viewBox="0 0 210 220" fill="none" aria-hidden="true">
+        <!-- Ruler ticks extending from left edge -->
+        <rect x="0" y="0" width="160" height="12" fill="#121212" />
+        <rect x="0" y="24" width="90" height="6" fill="#121212" />
+        <rect x="0" y="42" width="128" height="6" fill="#121212" />
+        <rect x="0" y="60" width="66" height="6" fill="#121212" />
+        <!-- Vermilion active scan line -->
+        <rect x="0" y="78" width="184" height="10" fill="#D91B2C" />
+        <rect x="0" y="100" width="110" height="6" fill="#121212" />
+        <rect x="0" y="118" width="76" height="6" fill="#121212" />
+        <!-- Geometric reticle frame -->
+        <path d="M24 148 H64 V154 H30 V188 H24 V148 Z" fill="#121212" />
+        <path d="M108 148 H148 V188 H142 V154 H108 V148 Z" fill="#121212" />
+        <rect x="78" y="168" width="16" height="16" fill="#D91B2C" />
+        <rect x="24" y="206" width="124" height="6" fill="#121212" />
+    </svg>
+
+    <!-- Custom Bottom-Right Asset: Stepped Telemetry Signal Matrix -->
+    <svg class="inspect-art-bottom" viewBox="0 0 220 200" fill="none" aria-hidden="true">
+        <!-- Corner frame -->
+        <path d="M90 10 H220 V22 H90 V10 Z" fill="#121212" />
+        <rect x="172" y="34" width="48" height="12" fill="#D91B2C" />
+        <!-- Vertical telemetry histogram bars anchored to right -->
+        <rect x="40" y="130" width="18" height="70" fill="#121212" />
+        <rect x="70" y="96" width="18" height="104" fill="#121212" />
+        <rect x="100" y="114" width="18" height="86" fill="#121212" />
+        <rect x="130" y="68" width="18" height="132" fill="#D91B2C" />
+        <rect x="160" y="88" width="18" height="112" fill="#121212" />
+        <rect x="190" y="58" width="30" height="142" fill="#121212" />
+    </svg>
+
+    <header>
+        <div class="nav-inner">
+            <a href="/" class="brand">
+                <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect width="32" height="32" fill="#121212" />
+                    <rect x="6" y="7" width="17" height="4.5" fill="#E6E3DA" />
+                    <rect x="6" y="11.5" width="4" height="4" fill="#E6E3DA" />
+                    <rect x="6" y="15" width="17" height="4.2" fill="#E6E3DA" />
+                    <rect x="21" y="17" width="4" height="8.5" fill="#E6E3DA" />
+                    <rect x="15.5" y="21.5" width="9.5" height="4" fill="#E6E3DA" />
+                    <rect x="8" y="21.5" width="7.5" height="4" fill="#D91B2C" />
+                </svg>
+                <span>Sniply<span class="dot">.</span></span>
+            </a>
+            <span class="tagline">Link Inspector &amp; Telemetry</span>
+            <a href="/" class="back-btn">&larr; Shortener</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Inspect before<br>you click<span class="dot">.</span></h1>
+            <p>Check the real destination, security score, and click count of any Sniply link.</p>
+        </section>
+
+        <form method="POST" class="search-form">
+            <input type="text" name="short_url" placeholder="Paste full short link or 6-character code (e.g. SyJ4UF)"
+                required autofocus>
+            <button type="submit">Inspect &rarr;</button>
+        </form>
+
+        {% with messages = get_flashed_messages() %}
+        {% for msg in messages %}
+        <div class="alert">{{ msg }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        {% if searched and not url_data %}
+        <div class="alert">No link found for that code. Double-check the 6-character code and try again.</div>
+        {% endif %}
+
+        {% if url_data %}
+        <div class="box">
+            <div class="label">Safe Destination Preview</div>
+            <div class="dest-url">
+                <a href="{{ url_data.original_url }}" target="_blank" rel="noopener noreferrer">{{ url_data.original_url }}</a>
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--muted);line-height:1.7;">
+                CODE: /{{ url_data.short_code }} &nbsp;|&nbsp;
+                CREATED: {{ url_data.created_at }} &nbsp;|&nbsp;
+                EXPIRES: {{ url_data.expires_at }}<br>
+                RISK: {{ url_data.risk_score }}/100 ({{ url_data.security_notes }}) &nbsp;|&nbsp;
+                STATUS:
+                {% if url_data.is_blocked %}
+                <strong style="color:var(--red);">BLOCKED</strong>
+                {% elif expired %}
+                <strong style="color:var(--red);">EXPIRED (HTTP 410)</strong>
+                {% else %}
+                <strong style="color:var(--green);">ACTIVE</strong>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-cell">
+                <div class="label">Total Clicks</div>
+                <div class="big-num">{{ url_data.clicks }}</div>
+                <div style="font-size:0.78rem;color:var(--muted);">Recorded HTTP 302 redirects</div>
+            </div>
+            <div class="stat-cell">
+                <div class="label">Device Split</div>
+                <div class="device-line"><span>Desktop</span><strong>{{ device_counts['Desktop'] }}</strong></div>
+                <div class="device-line"><span>Mobile</span><strong>{{ device_counts['Mobile'] }}</strong></div>
+                <div class="device-line" style="border:none;"><span>Tablet</span><strong>{{ device_counts['Tablet']
+                        }}</strong></div>
+            </div>
+            <div class="stat-cell"
+                style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div class="label">QR Code</div>
+                <div id="qrBox"></div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Recent Click Timestamp</th>
+                    <th>Device</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.clicked_at }}</td>
+                    <td>{{ log.device }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" style="color:var(--muted);">No clicks recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if not url_data.is_blocked and not expired %}
+        <div class="box">
+            <div class="label">Abuse Kill-Switch</div>
+            <p style="font-size:0.86rem;color:var(--muted);">Does this link lead to phishing, spam, or malware? Disable
+                redirection immediately.</p>
+            <form method="POST" action="/report/{{ url_data.short_code }}" class="report-row">
+                <select name="reason">
+                    <option value="Phishing / Credential Theft">Phishing / Credential Theft</option>
+                    <option value="Malware / Unsafe Download">Malware / Unsafe Download</option>
+                    <option value="Spam / Misleading Redirect">Spam / Misleading Redirect</option>
+                </select>
+                <button type="submit" class="report-btn">Block Link</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <script>
+            new QRCode(document.getElementById("qrBox"), {
+                text: {{ (host_url ~ url_data.short_code) | tojson }},
+                width: 96,
+                height: 96,
+                colorDark: "#121212",
+                colorLight: "#FFFFFF"
+            });
+        </script>
+        {% endif %}
+
+        <!-- Short & Readable Instructions -->
+        <section class="guide-wrap">
+            <div class="guide-head">
+                <span>How to use Link Inspector</span>
+                <span>Quick Shortcut: <code>/code+</code></span>
+            </div>
+            <div class="guide-grid">
+                <div class="guide-step">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                            <rect x="4" y="8" width="24" height="16" stroke="#121212" stroke-width="2.2" />
+                            <path d="M9 16H17" stroke="#121212" stroke-width="2.2" stroke-linecap="square" />
+                            <rect x="20" y="13" width="4" height="6" fill="#D91B2C" />
+                        </svg>
+                    </div>
+                    <h2>1. Paste or Add +</h2>
+                    <p>Paste any short link or code above—or simply add <code>+</code> to the end of a Sniply URL in
+                        your browser.</p>
+                </div>
+
+                <div class="guide-step">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                            <circle cx="14" cy="14" r="8" stroke="#121212" stroke-width="2.2" />
+                            <path d="M20 20L27 27" stroke="#121212" stroke-width="2.6" stroke-linecap="square" />
+                            <rect x="12" y="12" width="4" height="4" fill="#D91B2C" />
+                        </svg>
+                    </div>
+                    <h2>2. Preview Safely</h2>
+                    <p>See the hidden target URL, HTTPS risk score, and expiry timer without triggering a redirect.</p>
+                </div>
+
+                <div class="guide-step">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                            <rect x="5" y="18" width="5" height="9" stroke="#121212" stroke-width="2.2" />
+                            <rect x="13.5" y="12" width="5" height="15" stroke="#121212" stroke-width="2.2" />
+                            <rect x="22" y="5" width="5" height="22" fill="#D91B2C" />
+                        </svg>
+                    </div>
+                    <h2>3. Track or Block</h2>
+                    <p>Review live click counts and device split, or hit <strong>Block Link</strong> to disable
+                        malicious URLs immediately.</p>
+                </div>
+            </div>
+        </section>
+        <!-- Visual How It Works (Inspect Page) -->
+        <section class="flow-section">
+            <div class="flow-header">
+                <h2>How it works<span class="dot">.</span></h2>
+                <span>Zero guesswork before clicking</span>
+            </div>
+
+            <!-- Instant Visual Shortcut -->
+            <div class="trick-strip">
+                <span class="trick-label">Fastest Way</span>
+                <div class="trick-visual">
+                    <span>/SyJ4UF</span>
+                    <span class="trick-plus">+</span>
+                    <span>&rarr;</span>
+                    <span class="trick-pill">Safe Preview</span>
+                </div>
+            </div>
+
+            <div class="flow-grid">
+                <!-- Step 1 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-bar">
+                            <span>/SyJ4UF</span>
+                            <span class="mini-tag green">SAFE</span>
+                        </div>
+                        <div style="font-size:0.66rem;color:#52504B;">&rarr; github.com/project</div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">01</span>
+                            <h3>Peek Without Opening</h3>
+                        </div>
+                        <p>Paste any short link above (or add <strong>+</strong> to it) to see the real website safely.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-stat-row">
+                            <div>
+                                <div style="font-size:0.6rem;color:#52504B;">CLICKS</div>
+                                <div class="mini-count">42</div>
+                            </div>
+                            <div class="mini-bars">
+                                <span style="height:45%;"></span>
+                                <span style="height:80%;"></span>
+                                <span class="accent" style="height:100%;"></span>
+                                <span style="height:60%;"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">02</span>
+                            <h3>Check Live Clicks</h3>
+                        </div>
+                        <p>See total visits, exact timestamps, and phone vs. desktop traffic.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flow-card">
+                    <div class="mini-ui" aria-hidden="true">
+                        <div class="mini-bar">
+                            <span>Phishing Link</span>
+                            <span class="mini-tag red">BLOCK</span>
+                        </div>
+                        <div style="font-size:0.66rem;color:#D91B2C;font-weight:600;">HTTP 403 &middot; DISABLED</div>
+                    </div>
+                    <div>
+                        <div class="step-meta">
+                            <span class="step-num">03</span>
+                            <h3>Shut Down Scams</h3>
+                        </div>
+                        <p>Found a shady link? Hit <strong>Block Link</strong> to disable it for everyone instantly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

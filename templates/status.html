@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ code }} — Sniply.</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #E3E0D6;
+            color: #121212;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .card {
+            background: #FFFFFF;
+            border: 1.5px solid #121212;
+            max-width: 520px;
+            width: 100%;
+            padding: 36px;
+        }
+        .code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: #D91B2C;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 2rem; letter-spacing: -0.03em; margin-bottom: 12px; }
+        p { font-family: 'IBM Plex Mono', monospace; font-size: 0.86rem; color: #52504B; line-height: 1.6; margin-bottom: 24px; }
+        a {
+            display: inline-block;
+            background: #121212;
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 12px 20px;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        a:hover { background: #D91B2C; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="code">HTTP {{ code }} // SNIPLY SECURITY</div>
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+        <a href="/">&larr; Return to Sniply.</a>
+    </div>
+</body>
+</html>
