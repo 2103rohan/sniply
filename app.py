@@ -19,6 +19,8 @@ RATE_LIMIT_WINDOW = 60
 RATE_LIMIT_MAX = 15
 request_history = {}
 rate_limit_lock = threading.Lock()
+_initialized_dbs = set()
+_db_init_lock = threading.Lock()
 
 # Allowed expiry presets (label -> minutes)
 EXPIRY_OPTIONS = {
@@ -89,6 +91,17 @@ def init_db():
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_click_logs_code ON click_logs(short_code)"
         )
+
+
+@app.before_request
+def ensure_db_initialized():
+    """Initialize the active SQLite DB once per DB path (works under Gunicorn & tests)."""
+    if DB_NAME in _initialized_dbs:
+        return
+    with _db_init_lock:
+        if DB_NAME not in _initialized_dbs:
+            init_db()
+            _initialized_dbs.add(DB_NAME)
 
 
 def is_rate_limited(ip_addr):
