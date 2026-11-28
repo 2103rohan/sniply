@@ -437,7 +437,7 @@ def redirect_url(short_code):
             "INSERT INTO click_logs (short_code, clicked_at, device) VALUES (?, ?, ?)",
             (short_code, now, device),
         )
-        return redirect(row["oriaginal_url"], code=302)
+        return redirect(row["original_url"], code=302)
 
 
 if __name__ == "__main__":
